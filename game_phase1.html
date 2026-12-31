@@ -3157,7 +3157,7 @@ function testStart(){
   if(tt){tt.hp=tt.maxhp;G.testTurret=tt;G.testSpawn=0;window.addEventListener('keydown',testKey)}
 }
 function testKey(ev){
-  if(!G||!G.testTurret||ev.key.toLowerCase()!=='e')return;
+  if(!G||!G.testTurret||ev.code!=='KeyE')return;
   const t=G.testTurret;if(!G.ents.includes(t))return;
   const cx=t.x+.5,cy=t.y+.5,R=4.5,k=G.testSpawn++%8,a=k*Math.PI/4;
   const[x,y]=freeNear(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
