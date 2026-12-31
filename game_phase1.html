@@ -1632,7 +1632,7 @@ function artU(u,s,icon){
   return ART.first(['art/units/'+t+'/'+DIRN[di]+'.png','art/units/'+t+'.png']);
 }
 /* رأس المدفع للبرج المدفعي: صورة منفصلة لكل اتجاه على الشاشة (8 اتجاهات)، تُرسم فوق القاعدة وتُختار حسب زاوية الفوهة */
-const HEAD_DIRS=[['head_right',0,.77],['head_down_right',Math.PI/4,.871],['head_down',Math.PI/2,.828],['head_down_left',3*Math.PI/4,.871],['head_left',Math.PI,.77],['head_up_left',-3*Math.PI/4,.84],['head_up',-Math.PI/2,.836],['head_up_right',-Math.PI/4,.84]]; /* [صورة، زاوية الشاشة، نقطة المحور الرأسية] */
+const HEAD_DIRS=[['head_right',0,.772,.5],['head_down_right',Math.PI/4,.868,-2],['head_down',Math.PI/2,.824,-1.5],['head_down_left',3*Math.PI/4,.868,3],['head_left',Math.PI,.772,.5],['head_up_left',-3*Math.PI/4,.847,-4],['head_up',-Math.PI/2,.83,-.5],['head_up_right',-Math.PI/4,.847,5]]; /* [صورة، زاوية الشاشة، نقطة المحور الرأسية] */
 const HEAD_CANVAS_W=1492,HEAD_CANVAS_H=1024,HEAD_PIV_X=.5,HEAD_HOUSING_W=610; /* هيكل الرأس داخل صورته */
 const BASE_RING_Y=.45; /* موضع مركز حلقة القاعدة (نسبة من ارتفاع صورة القاعدة) */
 const HEAD_W_SCALE=.6; /* عرض هيكل الرأس بالنسبة لعرض القاعدة */
@@ -1648,7 +1648,7 @@ function drawTurretHead(e,zf){
   const dw=(e.w+e.h)*32,bdh=base.height*dw/base.width,cx=(e.x-e.y)*32+(e.w-e.h)*16,by=(e.x+e.w+e.y+e.h)*KY;
   const px=cx,py=by-bdh*(1-BASE_RING_Y); /* مركز حلقة القاعدة على الشاشة */
   const k=dw*HEAD_W_SCALE/HEAD_HOUSING_W,hw=HEAD_CANVAS_W*k,hh=HEAD_CANVAS_H*k;
-  g.drawImage(im,px-hw*HEAD_PIV_X,py-hh*best[2],hw,hh);
+  g.drawImage(im,px-hw*HEAD_PIV_X+(best[3]||0)*k,py-hh*best[2],hw,hh);
 }
 function drawSprB(e,v,s,zf){
   const im=ART.recolor(v,s.col),dw=(e.w+e.h)*32,dh=im.height*dw/im.width,cx=(e.x-e.y)*32+(e.w-e.h)*16,by=(e.x+e.w+e.y+e.h)*KY,f=Math.max(.05,Math.min(1,zf));
