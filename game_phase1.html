@@ -1636,19 +1636,22 @@ const HEAD_DIRS=[['head_right',0,.772,.5],['head_down_right',Math.PI/4,.868,-2],
 const HEAD_CANVAS_W=1492,HEAD_CANVAS_H=1024,HEAD_PIV_X=.5,HEAD_HOUSING_W=610; /* هيكل الرأس داخل صورته */
 const BASE_RING_Y=.45; /* موضع مركز حلقة القاعدة (نسبة من ارتفاع صورة القاعدة) */
 const HEAD_W_SCALE=.6; /* عرض هيكل الرأس بالنسبة لعرض القاعدة */
+const HEAD_TOP={file:'art/buildings/us/turret_head/top.png',pivX:326,pivY:515.5,size:1.15};
 function drawTurretHead(e,zf){
+  /* رأس البرج صورة واحدة من الأعلى تُدار في مستوى الأرض ثم تُسقط بإسقاط اللعبة، فلا يتغير موضع الرأس مع الاتجاه */
   const a=e._a!==undefined?e._a:e.ang;
-  /* اتجاه الفوهة على الشاشة: متجه العالم يُحوَّل بنفس إسقاط اللعبة (x-y)*32 و (x+y)*KY */
-  const sa=Math.atan2((Math.sin(a)+Math.cos(a))*KY,Math.cos(a)-Math.sin(a));
-  let best=HEAD_DIRS[0],bd=9;
-  for(const d of HEAD_DIRS){let df=Math.abs(sa-d[1]);df=Math.min(df,2*Math.PI-df);if(df<bd){bd=df;best=d}}
-  const hv=ART.first(['art/buildings/us/turret_head/'+best[0]+'.png']);if(!hv)return;
-  const bv=artB(e,S[e.side]);if(!bv)return;
-  const im=hv.im,base=bv.im;
-  const dw=(e.w+e.h)*32,bdh=base.height*dw/base.width,cx=(e.x-e.y)*32+(e.w-e.h)*16,by=(e.x+e.w+e.y+e.h)*KY;
-  const px=cx,py=by-bdh*(1-BASE_RING_Y); /* مركز حلقة القاعدة على الشاشة */
-  const k=dw*HEAD_W_SCALE/HEAD_HOUSING_W,hw=HEAD_CANVAS_W*k,hh=HEAD_CANVAS_H*k;
-  g.drawImage(im,px-hw*HEAD_PIV_X+(best[3]||0)*k,py-hh*best[2],hw,hh);
+  const hv=ART.first([HEAD_TOP.file]);if(!hv||!hv.im)return;
+  const hi=hv.im;
+  const bv=artB(e,S[e.side]);if(!bv||!bv.im)return;
+  const bi=bv.im;
+  const dw=(e.w+e.h)*32,bdh=bi.height*dw/bi.width,cx=(e.x-e.y)*32+(e.w-e.h)*16,by=(e.x+e.w+e.y+e.h)*KY;
+  const py=by-bdh*(1-BASE_RING_Y);
+  const sc=HEAD_TOP.size/hi.width;
+  g.save();
+  g.transform(32,KY,-32,KY,cx,py);
+  g.rotate(a);
+  g.drawImage(hi,-HEAD_TOP.pivX*sc,-HEAD_TOP.pivY*sc,HEAD_TOP.size,hi.height*sc);
+  g.restore();
 }
 function drawSprB(e,v,s,zf){
   const im=ART.recolor(v,s.col),dw=(e.w+e.h)*32,dh=im.height*dw/im.width,cx=(e.x-e.y)*32+(e.w-e.h)*16,by=(e.x+e.w+e.y+e.h)*KY,f=Math.max(.05,Math.min(1,zf));
