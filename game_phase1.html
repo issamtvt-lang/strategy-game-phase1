@@ -1632,7 +1632,7 @@ function artU(u,s,icon){
   return ART.first(['art/units/'+t+'/'+DIRN[di]+'.png','art/units/'+t+'.png']);
 }
 /* رأس المدفع للبرج المدفعي: صورة منفصلة لكل اتجاه على الشاشة (8 اتجاهات)، تُرسم فوق القاعدة وتُختار حسب زاوية الفوهة */
-const HEAD_DIRS=[['head_right',0,.77],['head_down_right',Math.PI/4,.75],['head_down',Math.PI/2,.75],['head_down_left',3*Math.PI/4,.75],['head_left',Math.PI,.77],['head_up_left',-3*Math.PI/4,.82],['head_up',-Math.PI/2,.82],['head_up_right',-Math.PI/4,.82]]; /* [صورة، زاوية الشاشة، نقطة المحور الرأسية] */
+const HEAD_DIRS=[['head_right',0,.77],['head_down_right',Math.PI/4,.871],['head_down',Math.PI/2,.828],['head_down_left',3*Math.PI/4,.871],['head_left',Math.PI,.77],['head_up_left',-3*Math.PI/4,.84],['head_up',-Math.PI/2,.836],['head_up_right',-Math.PI/4,.84]]; /* [صورة، زاوية الشاشة، نقطة المحور الرأسية] */
 const HEAD_CANVAS_W=1492,HEAD_CANVAS_H=1024,HEAD_PIV_X=.5,HEAD_HOUSING_W=610; /* هيكل الرأس داخل صورته */
 const BASE_RING_Y=.45; /* موضع مركز حلقة القاعدة (نسبة من ارتفاع صورة القاعدة) */
 const HEAD_W_SCALE=.6; /* عرض هيكل الرأس بالنسبة لعرض القاعدة */
