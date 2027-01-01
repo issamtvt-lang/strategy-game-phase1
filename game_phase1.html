@@ -1658,6 +1658,10 @@ function drawSprB(e,v,s,zf){
 /* أضواء المقر: نقاط النوافذ والمصابيح (إحداثيات نسبية لصورة المقر u,v من 0 إلى 1) + وهج مروحية يتنفس ببطء */
 const HQ_LIGHTS=[[0.564,0.097],[0.401,0.135],[0.459,0.148],[0.397,0.152],[0.568,0.168],[0.449,0.199],[0.458,0.223],[0.467,0.318],[0.531,0.318],[0.283,0.327],[0.693,0.342],[0.441,0.34],[0.239,0.349],[0.727,0.364],[0.237,0.364],[0.718,0.36],[0.295,0.378],[0.373,0.384],[0.29,0.404],[0.316,0.386],[0.623,0.389],[0.268,0.397],[0.341,0.422],[0.654,0.406],[0.247,0.41],[0.126,0.431],[0.72,0.424],[0.849,0.444],[0.259,0.426],[0.25,0.437],[0.256,0.444],[0.627,0.475],[0.126,0.523],[0.91,0.517],[0.44,0.525],[0.557,0.527],[0.848,0.537],[0.761,0.534],[0.466,0.547],[0.953,0.554],[0.07,0.58],[0.363,0.58],[0.632,0.58],[0.904,0.592],[0.948,0.589],[0.126,0.614],[0.641,0.622],[0.904,0.623],[0.848,0.629],[0.246,0.636],[0.74,0.642],[0.29,0.669],[0.683,0.682],[0.225,0.689],[0.321,0.689],[0.328,0.697],[0.65,0.707],[0.836,0.709],[0.302,0.744],[0.563,0.771],[0.555,0.777],[0.685,0.781],[0.441,0.777],[0.428,0.841],[0.568,0.841],[0.572,0.872],[0.424,0.868]];
 const HQ_PAD=[0.498,0.431,0.079]; /* مركز المروحية وحجمها (نسبة من عرض الصورة) */
+/* أضواء المدرج: قناعان مطابقان لصورة المقر، يضيئان حرف H والدائرة (يتنفسان) والخط الأبيض للمربع (ثابت) فقط */
+const HQ_PAD_H='art/buildings/us/hq_pad_h.png',HQ_PAD_O='art/buildings/us/hq_pad_outline.png';
+const hqInPad=L=>L[0]>.36&&L[0]<.63&&L[1]>.30&&L[1]<.52;
+const HQ_WIN=HQ_LIGHTS.filter(L=>!hqInPad(L)),HQ_PADL=HQ_LIGHTS.filter(hqInPad);
 const _glow={};
 function glowTex(key,inner,mid){
   if(_glow[key])return _glow[key];
@@ -1669,15 +1673,19 @@ function drawHqLights(e,v,s,zf){
   const im=v.im,dw=(e.w+e.h)*32,dh=im.height*dw/im.width,cx=(e.x-e.y)*32+(e.w-e.h)*16,by=(e.x+e.w+e.y+e.h)*KY;
   const left=cx-dw/2,top=by-dh,t=G.t;
   g.save();g.globalCompositeOperation='lighter';
-  /* المروحية: توهّج سماوي يتنفس ببطء، مفلطح بمنظور الأرض */
-  const pa=.55+.25*Math.sin(t*1.3)+.08*Math.sin(t*3.1);
-  const px=left+HQ_PAD[0]*dw,py=top+HQ_PAD[1]*dh,pr=HQ_PAD[2]*dw*1.9;
-  g.globalAlpha=Math.max(0,Math.min(1,pa))*.85;
-  g.save();g.translate(px,py);g.scale(1,.57);g.drawImage(glowTex('cy','rgba(170,240,255,1)','rgba(80,200,255,.55)'),-pr,-pr,pr*2,pr*2);g.restore();
+  /* المدرج: الأقنعة بالحجم نفسه للصورة فتطابق الخطوط تماماً ولا تتجاوزها */
+  if(v.im.src.endsWith('/us/hq.png')){
+    g.globalCompositeOperation='source-over';
+    const mo=ART.get(HQ_PAD_O),mh=ART.get(HQ_PAD_H);
+    if(mo.st===1){g.globalAlpha=.92;g.drawImage(mo.im,left,top,dw,dh)}
+    if(mh.st===1){g.globalAlpha=.86+.14*Math.sin(t*1.3);g.drawImage(mh.im,left,top,dw,dh)} /* لا ينطفئ الحرف أبداً: أدنى شدة ≈ .72 */
+    g.globalCompositeOperation='lighter';
+  }
   /* النوافذ والمصابيح: ومضات خافتة متدرجة، كل نافذة بطور مختلف */
   const tex=glowTex('warm','rgba(255,236,170,1)','rgba(255,190,90,.6)'),sz=dw*.05;
-  for(let i=0;i<HQ_LIGHTS.length;i++){
-    const L=HQ_LIGHTS[i],ph=i*2.399;
+  for(const L of HQ_PADL){g.globalAlpha=.8;g.drawImage(tex,left+L[0]*dw-sz/2,top+L[1]*dh-sz/2,sz,sz)}
+  for(let i=0;i<HQ_WIN.length;i++){
+    const L=HQ_WIN[i],ph=i*2.399;
     const a=.62+.2*Math.sin(t*.9+ph)+.08*Math.sin(t*2.3+ph*1.7);
     g.globalAlpha=Math.max(0,Math.min(1,a));
     const x=left+L[0]*dw,y=top+L[1]*dh;
