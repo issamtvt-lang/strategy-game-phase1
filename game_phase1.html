@@ -1698,6 +1698,26 @@ function drawHqLights(e,v,s,zf){
   }
   g.restore();
 }
+/* مداخن محطة الكهرباء: فوهتا المدخنتين في صورة المحطة (نسبة من العرض والارتفاع) */
+const PWR_STACKS=[[0.154,0.119],[0.304,0.026]];
+/* نار فوق كل مدخنة: ألسنة لهب تصعد وتتلاشى وتومض بشكل عشوائي، مع توهّج برتقالي عند الفوهة */
+function drawPowerSmoke(e,v){
+  const im=v.im,dw=(e.w+e.h)*32,dh=im.height*dw/im.width,cx=(e.x-e.y)*32+(e.w-e.h)*16,by=(e.x+e.w+e.y+e.h)*KY;
+  const left=cx-dw/2,top=by-dh,t=G.t,fire=glowTex('fire','rgba(255,235,150,1)','rgba(255,120,30,.7)'),rise=dw*.14;
+  g.save();g.globalCompositeOperation='lighter';
+  PWR_STACKS.forEach((P,si)=>{
+    const mx=left+P[0]*dw,my=top+P[1]*dh;
+    const base=.55+.3*Math.sin(t*9+si*3)+.15*Math.sin(t*23+si);
+    g.globalAlpha=Math.max(0,Math.min(1,base));
+    const bs=dw*.1;g.drawImage(fire,mx-bs/2,my-bs/3,bs,bs);
+    for(let k=0;k<6;k++){
+      const p=(t*1.4+k/6+si*.31)%1,x=mx+Math.sin(p*5+k*2.1+si)*dw*.025*(.5+p),y=my-p*rise,sz=dw*(.04+.05*(1-p));
+      const flick=.6+.4*Math.sin(t*17+k*4+si*2);
+      g.globalAlpha=Math.max(0,(1-p))*flick*.9;g.drawImage(fire,x-sz/2,y-sz/2,sz,sz);
+    }
+  });
+  g.restore();
+}
 /* ===== حركة المشي + ظل الجندي + البندقية (الصور ثابتة، فالحركة والظل والسلاح تُرسم بالكود فوقها) ===== */
 /* يرسم الصورة بنصفين: الجذع يهتز ويميل، والساقان تتأرجحان حول الوركين (ph = طور خطوة المشي) */
 function walkDraw(im,cx,by,dw,dh,ph,mv,di){
@@ -1745,7 +1765,7 @@ function hull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=
 function drawBldg(e,zf,iconCol){
   const s=iconCol||S[e.side],col=s.col,dk=s.dk,{x,y,w,h}=e,Z=v=>v*zf,wl=WALL,spr=artB(e,s);
   const bx=(a,b,c,d,z0,z1,top,l,r)=>box(a,b,c,d,Z(z0),Z(z1),top,l,r);
-  if(spr){drawSprB(e,spr,s,zf);if(e.type==='turret'&&!iconCol&&e.hp>0)drawTurretHead(e,zf);if(e.type==='hq'&&!iconCol&&zf>=1&&e.hp>0)drawHqLights(e,spr,s,zf)}else switch(e.type){
+  if(spr){drawSprB(e,spr,s,zf);if(e.type==='turret'&&!iconCol&&e.hp>0)drawTurretHead(e,zf);if(e.type==='hq'&&!iconCol&&zf>=1&&e.hp>0)drawHqLights(e,spr,s,zf);if(e.type==='power'&&!iconCol&&zf>=1&&e.hp>0)drawPowerSmoke(e,spr)}else switch(e.type){
     case'hq':
       bx(x,y,w,h,0,22,shade(wl,1.1),shade(wl,.68),shade(wl,.5));
       bx(x+.5,y+.5,2,2,22,34,shade(col,1.05),shade(col,.7),shade(col,.52));
