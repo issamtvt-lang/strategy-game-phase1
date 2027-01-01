@@ -1680,9 +1680,9 @@ function drawHqLights(e,v,s,zf){
     if(mo.st===1){g.globalAlpha=.92;g.drawImage(mo.im,left,top,dw,dh)}
     if(mh.st===1){
       const md=ART.get(HQ_PAD_D); /* قاعدة زرقاء ثابتة: الحرف لا يبدو مطفأ أبداً */
-      if(md.st===1){g.globalAlpha=.85;g.drawImage(md.im,left,top,dw,dh)}
+      if(md.st===1){g.globalAlpha=1;g.drawImage(md.im,left,top,dw,dh)}
       /* طبقة السطوع: تنتقل بين الأزرق الداكن والأزرق-الأبيض الساطع بدورة ~3 ثوانٍ، داخل الخط فقط */
-      g.globalAlpha=.5+.5*Math.sin(t*2.1);g.drawImage(mh.im,left,top,dw,dh);
+      g.globalAlpha=.5+.5*Math.sin(t*1.5);g.drawImage(mh.im,left,top,dw,dh);
     }
     g.globalCompositeOperation='lighter';
   }
